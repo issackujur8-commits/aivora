@@ -1,8 +1,9 @@
 
 {
-  "name": "aivora",
+  "name": "aivora-studio-2026",
   "compatibility_date": "2026-12-29",
   "assets": {
-    "directory": "./"
+    "directory": "./",
+    "binding": "ASSETS"
   }
 }
