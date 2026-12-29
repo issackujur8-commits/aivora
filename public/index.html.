@@ -1,0 +1,208 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AIVORA - AI Creator Studio</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090b14;color:#fff;font-family:Arial,sans-serif}
+header{padding:20px;background:#111629;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #29304a}
+.logo{font-size:25px;font-weight:bold;color:#9b83ff}
+nav{display:flex;gap:12px;flex-wrap:wrap}
+button{background:#7957e8;color:white;border:0;padding:12px 18px;border-radius:9px;cursor:pointer}
+button:hover{background:#6242c8}
+.container{max-width:1100px;margin:auto;padding:25px}
+h1{font-size:32px}
+h2{color:#b6a5ff}
+.card{background:#141b2e;padding:20px;border:1px solid #29304a;border-radius:14px;margin:15px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:15px}
+input,select,textarea{width:100%;padding:12px;margin:8px 0;background:#090f20;color:white;border:1px solid #39415d;border-radius:8px}
+textarea{min-height:110px}
+label{color:#c9c4df}
+input[type=file]{padding:10px}
+.status{color:#71e6a1}
+footer{text-align:center;padding:30px;color:#9298aa}
+.hidden{display:none}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">✦ AIVORA</div>
+<nav>
+<button onclick="showPage('home')">Home</button>
+<button onclick="showPage('studio')">AI Studio</button>
+<button onclick="showPage('settings')">Settings</button>
+</nav>
+</header>
+
+<main class="container">
+
+<section id="home">
+<h1>Create Beyond Imagination.</h1>
+<p>Your AI-powered creative studio for photos, videos, avatars and voices.</p>
+<div class="grid">
+<div class="card"><h2>AI Photo Studio</h2><p>Create and manage AI image workflows.</p></div>
+<div class="card"><h2>AI Video Studio</h2><p>Build your AI video creation workflow.</p></div>
+<div class="card"><h2>AI Avatar Studio</h2><p>Upload and manage your avatars.</p></div>
+<div class="card"><h2>AI Voice Studio</h2><p>Manage voice uploads and integrations.</p></div>
+</div>
+<button onclick="showPage('studio')">Open AI Studio</button>
+</section>
+
+<section id="studio" class="hidden">
+<h1>AI Creator Studio</h1>
+
+<div class="card">
+<h2>1. Photo Avatar</h2>
+<label>Upload Avatar Photo</label>
+<input type="file" id="photo" accept="image/*">
+</div>
+
+<div class="card">
+<h2>2. Video Avatar</h2>
+<label>Upload Video</label>
+<input type="file" id="video" accept="video/*">
+</div>
+
+<div class="card">
+<h2>3. Voice Studio</h2>
+<label>Upload Voice</label>
+<input type="file" id="voice" accept="audio/*">
+</div>
+
+<div class="card">
+<h2>4. AI Script Studio</h2>
+<textarea id="topic" placeholder="Enter your video topic or script"></textarea>
+<select id="language">
+<option>English</option>
+<option>Hindi</option>
+<option>Hinglish</option>
+</select>
+<select id="duration">
+<option>30 seconds</option>
+<option>1 minute</option>
+<option>2 minutes</option>
+<option>3 minutes</option>
+<option>5 minutes</option>
+<option>10 minutes</option>
+<option>15 minutes</option>
+<option>30 minutes</option>
+</select>
+<button onclick="generateScript()">Generate Script</button>
+<p id="scriptStatus"></p>
+</div>
+
+<div class="card">
+<h2>5. Generate</h2>
+<p>Photo, video and voice uploads are stored as separate assets. Connect compatible AI generation services to create a final video.</p>
+<button onclick="uploadAssets()">Upload Assets</button>
+<p id="uploadStatus"></p>
+</div>
+</section>
+
+<section id="settings" class="hidden">
+<h1>API & Server Settings</h1>
+<div class="card">
+<h2>Gemini API</h2>
+<input type="password" id="apiKey" placeholder="Enter Gemini API Key">
+<button onclick="saveSettings()">Save Settings</button>
+<p id="settingsStatus"></p>
+</div>
+<div class="card">
+<h2>Backend Status</h2>
+<button onclick="checkServer()">Test Connection</button>
+<p id="serverStatus"></p>
+</div>
+</section>
+
+</main>
+
+<footer>AIVORA © 2026 | Create Beyond Imagination</footer>
+
+<script>
+const API = "";
+
+function showPage(page){
+["home","studio","settings"].forEach(id=>{
+document.getElementById(id).classList.toggle("hidden",id!==page);
+});
+}
+
+async function checkServer(){
+const status=document.getElementById("serverStatus");
+status.textContent="Checking...";
+try{
+const r=await fetch(API+"/health");
+const data=await r.json();
+status.textContent=data.status==="online"?"Connected":"Server error";
+}catch(e){
+status.textContent="Connection failed";
+}
+}
+
+async function saveSettings(){
+const key=document.getElementById("apiKey").value;
+const status=document.getElementById("settingsStatus");
+try{
+const r=await fetch(API+"/api/settings",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({gemini_api_key:key})
+});
+const data=await r.json();
+status.textContent=data.message||"Settings received";
+}catch(e){
+status.textContent="Could not save settings";
+}
+}
+
+async function generateScript(){
+const topic=document.getElementById("topic").value;
+const status=document.getElementById("scriptStatus");
+status.textContent="Checking...";
+try{
+const r=await fetch(API+"/api/generate-script",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({
+topic:topic,
+language:document.getElementById("language").value,
+duration:document.getElementById("duration").value
+})
+});
+const data=await r.json();
+status.textContent=data.message||"Request completed";
+}catch(e){
+status.textContent="Script generation unavailable";
+}
+}
+
+async function uploadAssets(){
+const status=document.getElementById("uploadStatus");
+const assets=[
+["photo",document.getElementById("photo").files[0]],
+["video",document.getElementById("video").files[0]],
+["voice",document.getElementById("voice").files[0]]
+];
+try{
+for(const [kind,file] of assets){
+if(!file) continue;
+const form=new FormData();
+form.append("file",file);
+const response=await fetch(API+"/api/upload/"+kind,{
+method:"POST",body:form
+});
+const data=await response.json();
+if(!response.ok) throw new Error(data.detail||"Upload failed");
+}
+status.textContent="Uploads completed.";
+}catch(e){
+status.textContent=e.message;
+}
+}
+</script>
+</body>
+</html>
