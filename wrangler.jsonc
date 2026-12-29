@@ -3,7 +3,8 @@
   "name": "aivora-studio-2026",
   "compatibility_date": "2026-12-29",
   "assets": {
-    "directory": "./",
-    "binding": "ASSETS"
+    "directory": "./public",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application"
   }
 }
