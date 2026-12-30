@@ -1,5 +1,6 @@
 
 {
+  "id": "/",
   "name": "AIVORA AI Creator Studio",
   "short_name": "AIVORA",
   "description": "Create AI-powered photos, videos, avatars and scripts with AIVORA.",
@@ -9,6 +10,14 @@
   "orientation": "portrait",
   "background_color": "#090b14",
   "theme_color": "#090b14",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
   "categories": [
     "productivity",
     "photo",
