@@ -1,121 +1,148 @@
 
-const API_BASE = "";
+"use strict";
 
 function showPage(page) {
-    ["home", "studio", "settings"].forEach(id => {
-        const element = document.getElementById(id);
-        if (element) {
-            element.classList.toggle("hidden", id !== page);
-        }
-    });
+  const pages = ["home", "studio", "settings"];
+
+  pages.forEach((name) => {
+    const section = document.getElementById(name);
+    if (section) {
+      section.classList.toggle("hidden", name !== page);
+    }
+  });
 }
 
 async function checkServer() {
-    const status = document.getElementById("serverStatus");
-    status.textContent = "Connecting...";
+  const status = document.getElementById("serverStatus");
+  status.textContent = "Checking server...";
 
-    try {
-        const response = await fetch(`${API_BASE}/health`);
-        if (!response.ok) throw new Error("Server unavailable");
+  try {
+    const response = await fetch("/health");
+    if (!response.ok) throw new Error("Server returned an error");
 
-        const data = await response.json();
-        status.textContent = data.status === "online"
-            ? "AIVORA server connected"
-            : "Server offline";
-    } catch (error) {
-        status.textContent = "Connection failed";
-    }
+    const data = await response.json();
+    status.textContent = data.status === "online"
+      ? "AIVORA server is online."
+      : "Server responded, but status is unknown.";
+  } catch (error) {
+    status.textContent = "Connection failed: " + error.message;
+  }
 }
 
 async function saveSettings() {
-    const key = document.getElementById("apiKey").value;
-    const status = document.getElementById("settingsStatus");
+  const status = document.getElementById("settingsStatus");
+  const keyInput = document.getElementById("apiKey");
+  const apiKey = keyInput.value.trim();
 
-    if (!key.trim()) {
-        status.textContent = "Enter your Gemini API key.";
-        return;
+  if (!apiKey) {
+    status.textContent =
+      "Set GEMINI_API_KEY in your hosting environment instead.";
+    return;
+  }
+
+  status.textContent = "Sending key to backend...";
+
+  try {
+    const response = await fetch("/api/settings", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ gemini_api_key: apiKey })
+    });
+
+    const data = await response.json();
+    if (!response.ok) {
+      throw new Error(data.detail || "Could not save settings");
     }
 
-    try {
-        status.textContent = "Saving...";
-
-        const response = await fetch(`${API_BASE}/api/settings`, {
-            method: "POST",
-            headers: {"Content-Type": "application/json"},
-            body: JSON.stringify({gemini_api_key: key})
-        });
-
-        const data = await response.json();
-        if (!response.ok) throw new Error(data.detail || "Save failed");
-
-        status.textContent = data.message;
-        document.getElementById("apiKey").value = "";
-    } catch (error) {
-        status.textContent = error.message;
-    }
+    status.textContent =
+      "Key accepted for this server session. Configure it in hosting settings for persistent use.";
+  } catch (error) {
+    status.textContent = "Settings error: " + error.message;
+  } finally {
+    keyInput.value = "";
+  }
 }
 
 async function generateScript() {
-    const topic = document.getElementById("topic").value;
-    const language = document.getElementById("language").value;
-    const duration = document.getElementById("duration").value;
-    const status = document.getElementById("scriptStatus");
+  const topic = document.getElementById("topic").value.trim();
+  const language = document.getElementById("language").value;
+  const duration = document.getElementById("duration").value;
+  const status = document.getElementById("scriptStatus");
+  const output = document.getElementById("generatedScript");
 
-    if (!topic.trim()) {
-        status.textContent = "Please enter a video topic.";
-        return;
+  if (!topic) {
+    status.textContent = "Please enter a video topic or script.";
+    return;
+  }
+
+  status.textContent = "Generating your script...";
+  output.textContent = "";
+
+  try {
+    const response = await fetch("/api/generate-script", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ topic, language, duration })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.detail || "Script generation failed");
     }
 
-    try {
-        status.textContent = "Generating with Gemini AI...";
-
-        const response = await fetch(`${API_BASE}/api/generate-script`, {
-            method: "POST",
-            headers: {"Content-Type": "application/json"},
-            body: JSON.stringify({topic, language, duration})
-        });
-
-        const data = await response.json();
-        if (!response.ok) throw new Error(data.detail || "Generation failed");
-
-        document.getElementById("generatedScript").textContent =
-            data.script || "No script returned.";
-
-        status.textContent = "Script generated successfully.";
-    } catch (error) {
-        status.textContent = error.message;
-    }
+    output.textContent = data.script || "No script was returned.";
+    status.textContent = "Script generation completed.";
+  } catch (error) {
+    status.textContent = "Error: " + error.message;
+  }
 }
 
 async function uploadAssets() {
-    const status = document.getElementById("uploadStatus");
+  const status = document.getElementById("uploadStatus");
+  const files = [
+    { id: "photo", kind: "photo" },
+    { id: "video", kind: "video" },
+    { id: "voice", kind: "voice" }
+  ];
 
-    const assets = [
-        ["photo", document.getElementById("photo")?.files[0]],
-        ["video", document.getElementById("video")?.files[0]],
-        ["voice", document.getElementById("voice")?.files[0]]
-    ];
+  const selected = files
+    .map(item => ({
+      ...item,
+      file: document.getElementById(item.id).files[0]
+    }))
+    .filter(item => item.file);
+
+  if (selected.length === 0) {
+    status.textContent = "Please select at least one file.";
+    return;
+  }
+
+  const results = [];
+
+  for (const item of selected) {
+    status.textContent = "Uploading " + item.kind + "...";
 
     try {
-        status.textContent = "Uploading...";
+      const formData = new FormData();
+      formData.append("file", item.file);
 
-        for (const [kind, file] of assets) {
-            if (!file) continue;
+      const response = await fetch("/api/upload/" + item.kind, {
+        method: "POST",
+        body: formData
+      });
 
-            const form = new FormData();
-            form.append("file", file);
+      const data = await response.json();
 
-            const response = await fetch(`${API_BASE}/api/upload/${kind}`, {
-                method: "POST",
-                body: form
-            });
+      if (!response.ok) {
+        throw new Error(data.detail || "Upload failed");
+      }
 
-            const data = await response.json();
-            if (!response.ok) throw new Error(data.detail || "Upload failed");
-        }
-
-        status.textContent = "Uploads completed.";
+      results.push(item.kind + ": uploaded successfully");
     } catch (error) {
-        status.textContent = error.message;
+      results.push(item.kind + ": " + error.message);
     }
+  }
+
+  status.textContent = results.join(" | ");
 }
