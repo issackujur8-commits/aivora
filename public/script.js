@@ -1,10 +1,9 @@
 
 "use strict";
 
+// AIVORA Website Navigation
 function showPage(page) {
-  const pages = ["home", "studio", "settings"];
-
-  pages.forEach((name) => {
+  ["home", "studio", "settings"].forEach((name) => {
     const section = document.getElementById(name);
     if (section) {
       section.classList.toggle("hidden", name !== page);
@@ -12,23 +11,25 @@ function showPage(page) {
   });
 }
 
+// Test Backend Connection
 async function checkServer() {
   const status = document.getElementById("serverStatus");
   status.textContent = "Checking server...";
 
   try {
     const response = await fetch("/health");
-    if (!response.ok) throw new Error("Server returned an error");
+    if (!response.ok) throw new Error("Server connection failed");
 
     const data = await response.json();
     status.textContent = data.status === "online"
       ? "AIVORA server is online."
-      : "Server responded, but status is unknown.";
+      : "Server responded.";
   } catch (error) {
-    status.textContent = "Connection failed: " + error.message;
+    status.textContent = "Connection error: " + error.message;
   }
 }
 
+// Gemini API Settings
 async function saveSettings() {
   const status = document.getElementById("settingsStatus");
   const keyInput = document.getElementById("apiKey");
@@ -36,26 +37,29 @@ async function saveSettings() {
 
   if (!apiKey) {
     status.textContent =
-      "Set GEMINI_API_KEY in your hosting environment instead.";
+      "Configure GEMINI_API_KEY in your hosting environment.";
     return;
   }
 
-  status.textContent = "Sending key to backend...";
+  status.textContent = "Connecting to backend...";
 
   try {
     const response = await fetch("/api/settings", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ gemini_api_key: apiKey })
+      body: JSON.stringify({
+        gemini_api_key: apiKey
+      })
     });
 
     const data = await response.json();
+
     if (!response.ok) {
-      throw new Error(data.detail || "Could not save settings");
+      throw new Error(data.detail || "Settings failed");
     }
 
     status.textContent =
-      "Key accepted for this server session. Configure it in hosting settings for persistent use.";
+      "Key accepted for this server session.";
   } catch (error) {
     status.textContent = "Settings error: " + error.message;
   } finally {
@@ -63,6 +67,7 @@ async function saveSettings() {
   }
 }
 
+// AI Script Generation
 async function generateScript() {
   const topic = document.getElementById("topic").value.trim();
   const language = document.getElementById("language").value;
@@ -71,11 +76,11 @@ async function generateScript() {
   const output = document.getElementById("generatedScript");
 
   if (!topic) {
-    status.textContent = "Please enter a video topic or script.";
+    status.textContent = "Enter a video topic first.";
     return;
   }
 
-  status.textContent = "Generating your script...";
+  status.textContent = "Generating script...";
   output.textContent = "";
 
   try {
@@ -88,18 +93,20 @@ async function generateScript() {
     const data = await response.json();
 
     if (!response.ok) {
-      throw new Error(data.detail || "Script generation failed");
+      throw new Error(data.detail || "Generation failed");
     }
 
-    output.textContent = data.script || "No script was returned.";
-    status.textContent = "Script generation completed.";
+    output.textContent = data.script || "No script returned.";
+    status.textContent = "Script generated successfully.";
   } catch (error) {
     status.textContent = "Error: " + error.message;
   }
 }
 
+// Photo, Video and Voice Upload
 async function uploadAssets() {
   const status = document.getElementById("uploadStatus");
+
   const files = [
     { id: "photo", kind: "photo" },
     { id: "video", kind: "video" },
@@ -113,17 +120,17 @@ async function uploadAssets() {
     }))
     .filter(item => item.file);
 
-  if (selected.length === 0) {
-    status.textContent = "Please select at least one file.";
+  if (!selected.length) {
+    status.textContent = "Select a file first.";
     return;
   }
 
   const results = [];
 
   for (const item of selected) {
-    status.textContent = "Uploading " + item.kind + "...";
-
     try {
+      status.textContent = "Uploading " + item.kind + "...";
+
       const formData = new FormData();
       formData.append("file", item.file);
 
@@ -145,4 +152,24 @@ async function uploadAssets() {
   }
 
   status.textContent = results.join(" | ");
+}
+
+// AIVORA PWA Service Worker Registration
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", async () => {
+    try {
+      const registration =
+        await navigator.serviceWorker.register("/sw.js");
+
+      console.log(
+        "AIVORA service worker registered:",
+        registration.scope
+      );
+    } catch (error) {
+      console.error(
+        "AIVORA service worker registration failed:",
+        error
+      );
+    }
+  });
 }
