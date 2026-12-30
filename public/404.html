@@ -1,0 +1,43 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090b14">
+  <title>Page Not Found | AIVORA</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <style>
+    .error-page {
+      min-height: 65vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+    }
+    .error-code {
+      font-size: clamp(70px, 15vw, 130px);
+      color: #8967ff;
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">AIVORA</div>
+  </header>
+
+  <main class="container error-page">
+    <h1 class="error-code">404</h1>
+    <h2>Page Not Found</h2>
+    <p>The page you're looking for does not exist or may have moved.</p>
+    <button onclick="location.href='/'">Return to AIVORA Home</button>
+  </main>
+
+  <footer>
+    <p>© 2026 AIVORA. All rights reserved.</p>
+  </footer>
+</body>
+</html>
