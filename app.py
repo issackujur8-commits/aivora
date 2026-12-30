@@ -5,6 +5,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, UploadFile, File, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
@@ -30,29 +31,13 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-
 class ScriptRequest(BaseModel):
     topic: str
     language: str = "English"
     duration: str = "1 minute"
 
-
 class SettingsRequest(BaseModel):
     gemini_api_key: str = ""
-    server_url: str = ""
-
-
-@app.get("/")
-async def home():
-    index = PUBLIC_DIR / "index.html"
-    if index.exists():
-        return FileResponse(index)
-    return {
-        "app": APP_NAME,
-        "status": "online",
-        "message": "Welcome to AIVORA"
-    }
-
 
 @app.get("/health")
 async def health():
@@ -60,7 +45,6 @@ async def health():
         "app": APP_NAME,
         "status": "online"
     }
-
 
 @app.get("/api/settings/status")
 async def settings_status():
@@ -72,7 +56,6 @@ async def settings_status():
         "status": "online"
     }
 
-
 @app.post("/api/settings")
 async def save_settings(data: SettingsRequest):
     if data.gemini_api_key:
@@ -83,7 +66,6 @@ async def save_settings(data: SettingsRequest):
         "message": "Settings received"
     }
 
-
 @app.post("/api/generate-script")
 async def generate_script(data: ScriptRequest):
     if not data.topic.strip():
@@ -92,39 +74,33 @@ async def generate_script(data: ScriptRequest):
             detail="Topic is required"
         )
 
-    api_key = os.getenv("GEMINI_API_KEY")
-
-    if not api_key:
+    if not os.getenv("GEMINI_API_KEY"):
         raise HTTPException(
             status_code=503,
             detail="Gemini API key is not configured"
         )
 
-    # Real Gemini integration will be added
-    # in the next backend update.
-
     return {
         "success": False,
-        "message": "AI script integration is not configured yet."
+        "message": "Gemini generation integration is pending."
     }
-
 
 @app.post("/api/upload/{kind}")
 async def upload_file(
     kind: str,
     file: UploadFile = File(...)
 ):
-    if kind not in ["photo", "video", "voice"]:
+    allowed = {
+        "photo": [".jpg", ".jpeg", ".png", ".webp"],
+        "video": [".mp4", ".mov", ".webm"],
+        "voice": [".mp3", ".wav", ".m4a"]
+    }
+
+    if kind not in allowed:
         raise HTTPException(
             status_code=400,
             detail="Invalid upload type"
         )
-
-    allowed = {
-        "photo": {".jpg", ".jpeg", ".png", ".webp"},
-        "video": {".mp4", ".mov", ".webm"},
-        "voice": {".mp3", ".wav", ".m4a"}
-    }
 
     extension = Path(file.filename or "").suffix.lower()
 
@@ -136,7 +112,6 @@ async def upload_file(
 
     filename = f"{uuid.uuid4().hex}{extension}"
     destination = UPLOAD_DIR / filename
-
     size = 0
     max_size = 100 * 1024 * 1024
 
@@ -144,15 +119,19 @@ async def upload_file(
         with destination.open("wb") as output:
             while chunk := await file.read(1024 * 1024):
                 size += len(chunk)
+
                 if size > max_size:
                     raise HTTPException(
                         status_code=413,
-                        detail="File too large. Maximum 100 MB."
+                        detail="File exceeds 100 MB"
                     )
+
                 output.write(chunk)
+
     except Exception:
         destination.unlink(missing_ok=True)
         raise
+
     finally:
         await file.close()
 
@@ -161,3 +140,9 @@ async def upload_file(
         "filename": filename,
         "type": kind
     }
+
+app.mount(
+    "/",
+    StaticFiles(directory=str(PUBLIC_DIR), html=True),
+    name="public"
+)
