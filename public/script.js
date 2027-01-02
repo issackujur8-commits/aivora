@@ -1,175 +1,144 @@
 
-"use strict";
+const API = "";
 
-// AIVORA Website Navigation
-function showPage(page) {
-  ["home", "studio", "settings"].forEach((name) => {
-    const section = document.getElementById(name);
-    if (section) {
-      section.classList.toggle("hidden", name !== page);
+function get(id) {
+  return document.getElementById(id);
+}
+
+function status(id, message) {
+  get(id).textContent = message;
+}
+
+function previewFile(inputId, previewId, statusId, type) {
+  const input = get(inputId);
+
+  input.addEventListener("change", () => {
+    const file = input.files[0];
+    if (!file) return;
+
+    const url = URL.createObjectURL(file);
+    const preview = get(previewId);
+    preview.replaceChildren();
+
+    let element;
+
+    if (type === "image") {
+      element = document.createElement("img");
+      element.alt = "Photo avatar preview";
+    } else if (type === "video") {
+      element = document.createElement("video");
+      element.controls = true;
+      element.playsInline = true;
+    } else {
+      element = document.createElement("audio");
+      element.controls = true;
     }
+
+    element.src = url;
+    preview.appendChild(element);
+    status(statusId, `Selected: ${file.name}`);
   });
 }
 
-// Test Backend Connection
-async function checkServer() {
-  const status = document.getElementById("serverStatus");
-  status.textContent = "Checking server...";
+previewFile("photoFile", "photoPreview", "photoStatus", "image");
+previewFile("videoFile", "videoPreview", "videoStatus", "video");
+previewFile("voiceFile", "voicePreview", "voiceStatus", "audio");
 
-  try {
-    const response = await fetch("/health");
-    if (!response.ok) throw new Error("Server connection failed");
-
-    const data = await response.json();
-    status.textContent = data.status === "online"
-      ? "AIVORA server is online."
-      : "Server responded.";
-  } catch (error) {
-    status.textContent = "Connection error: " + error.message;
-  }
-}
-
-// Gemini API Settings
-async function saveSettings() {
-  const status = document.getElementById("settingsStatus");
-  const keyInput = document.getElementById("apiKey");
-  const apiKey = keyInput.value.trim();
-
-  if (!apiKey) {
-    status.textContent =
-      "Configure GEMINI_API_KEY in your hosting environment.";
+get("uploadAssetsBtn").addEventListener("click", async () => {
+  if (!get("consentCheck").checked) {
+    status("uploadStatus", "Please confirm that you have permission to use these assets.");
     return;
   }
 
-  status.textContent = "Connecting to backend...";
+  const assets = [
+    ["photo", get("photoFile").files[0]],
+    ["video", get("videoFile").files[0]],
+    ["voice", get("voiceFile").files[0]]
+  ].filter(item => item[1]);
+
+  if (!assets.length) {
+    status("uploadStatus", "Please select at least one file.");
+    return;
+  }
+
+  const button = get("uploadAssetsBtn");
+  button.disabled = true;
 
   try {
-    const response = await fetch("/api/settings", {
+    for (const [kind, file] of assets) {
+      status("uploadStatus", `Uploading ${kind}: ${file.name}`);
+
+      const data = new FormData();
+      data.append("file", file);
+
+      const response = await fetch(`${API}/api/upload/${kind}`, {
+        method: "POST",
+        body: data
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.detail || `Upload failed: ${kind}`);
+      }
+    }
+
+    status("uploadStatus", "Selected assets uploaded successfully.");
+  } catch (error) {
+    status("uploadStatus", `Upload error: ${error.message}`);
+  } finally {
+    button.disabled = false;
+  }
+});
+
+get("generateScriptBtn").addEventListener("click", async () => {
+  const topic = get("scriptTopic").value.trim();
+
+  if (!topic) {
+    status("scriptStatus", "Please enter a video topic.");
+    return;
+  }
+
+  const button = get("generateScriptBtn");
+  button.disabled = true;
+  status("scriptStatus", "Generating script...");
+
+  try {
+    const response = await fetch(`${API}/api/generate-script`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        gemini_api_key: apiKey
+        topic,
+        language: get("language").value,
+        duration: get("duration").value
       })
     });
 
-    const data = await response.json();
+    const result = await response.json();
 
     if (!response.ok) {
-      throw new Error(data.detail || "Settings failed");
+      throw new Error(result.detail || "Script generation failed.");
     }
 
-    status.textContent =
-      "Key accepted for this server session.";
+    get("scriptText").value = result.script || "";
+    status("scriptStatus", "AI script generated successfully.");
   } catch (error) {
-    status.textContent = "Settings error: " + error.message;
+    status("scriptStatus", error.message);
   } finally {
-    keyInput.value = "";
+    button.disabled = false;
   }
-}
+});
 
-// AI Script Generation
-async function generateScript() {
-  const topic = document.getElementById("topic").value.trim();
-  const language = document.getElementById("language").value;
-  const duration = document.getElementById("duration").value;
-  const status = document.getElementById("scriptStatus");
-  const output = document.getElementById("generatedScript");
+get("generateVideoBtn").addEventListener("click", () => {
+  status(
+    "generationStatus",
+    "Video generation provider is not connected yet. Your settings are ready, but no final video has been generated."
+  );
 
-  if (!topic) {
-    status.textContent = "Enter a video topic first.";
-    return;
-  }
+  get("videoResult").textContent =
+    "Connect a compatible AI video/avatar provider to enable real video rendering, voice cloning, lip-sync and motion.";
+});
 
-  status.textContent = "Generating script...";
-  output.textContent = "";
-
-  try {
-    const response = await fetch("/api/generate-script", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ topic, language, duration })
-    });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.detail || "Generation failed");
-    }
-
-    output.textContent = data.script || "No script returned.";
-    status.textContent = "Script generated successfully.";
-  } catch (error) {
-    status.textContent = "Error: " + error.message;
-  }
-}
-
-// Photo, Video and Voice Upload
-async function uploadAssets() {
-  const status = document.getElementById("uploadStatus");
-
-  const files = [
-    { id: "photo", kind: "photo" },
-    { id: "video", kind: "video" },
-    { id: "voice", kind: "voice" }
-  ];
-
-  const selected = files
-    .map(item => ({
-      ...item,
-      file: document.getElementById(item.id).files[0]
-    }))
-    .filter(item => item.file);
-
-  if (!selected.length) {
-    status.textContent = "Select a file first.";
-    return;
-  }
-
-  const results = [];
-
-  for (const item of selected) {
-    try {
-      status.textContent = "Uploading " + item.kind + "...";
-
-      const formData = new FormData();
-      formData.append("file", item.file);
-
-      const response = await fetch("/api/upload/" + item.kind, {
-        method: "POST",
-        body: formData
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.detail || "Upload failed");
-      }
-
-      results.push(item.kind + ": uploaded successfully");
-    } catch (error) {
-      results.push(item.kind + ": " + error.message);
-    }
-  }
-
-  status.textContent = results.join(" | ");
-}
-
-// AIVORA PWA Service Worker Registration
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", async () => {
-    try {
-      const registration =
-        await navigator.serviceWorker.register("/sw.js");
-
-      console.log(
-        "AIVORA service worker registered:",
-        registration.scope
-      );
-    } catch (error) {
-      console.error(
-        "AIVORA service worker registration failed:",
-        error
-      );
-    }
-  });
-}
+get("downloadVideoBtn").addEventListener("click", () => {
+  status("generationStatus", "No generated video is available to download.");
+});
