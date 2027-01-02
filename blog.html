@@ -1,0 +1,174 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AIVORA - AI Blogging Studio</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090b14;color:#f5f5ff;font-family:Arial,sans-serif}
+header{padding:20px;background:#15172a;border-bottom:1px solid #292b43}
+header h2{margin:0;color:#9b82ff}
+header p{color:#aaa;font-size:13px}
+main{max-width:950px;margin:25px auto;padding:18px}
+.card{background:#15172a;border:1px solid #30314b;border-radius:14px;padding:20px;margin-bottom:18px}
+h3{color:#a58aff;margin-top:0}
+label{display:block;margin:15px 0 7px;color:#ccc;font-size:14px}
+input,select,textarea{width:100%;padding:13px;background:#0c0e19;color:white;border:1px solid #383952;border-radius:8px;font-size:15px}
+textarea{min-height:300px;resize:vertical;line-height:1.6}
+button{padding:12px 17px;border:0;border-radius:8px;background:#8466ff;color:white;font-weight:bold;margin:8px 5px 0 0;cursor:pointer}
+button.secondary{background:#30324a}
+button.danger{background:#a83d52}
+button:disabled{opacity:.5}
+#status{color:#b9aaff;font-size:13px;margin-top:12px}
+footer{text-align:center;color:#777;padding:25px;font-size:12px}
+</style>
+</head>
+<body>
+
+<header>
+<h2>✦ AIVORA</h2>
+<p>AI Blogging Studio | Independent Workspace</p>
+</header>
+
+<main>
+<div class="card">
+<h3>✍️ Create a New Blog</h3>
+
+<label>Blog Topic</label>
+<input id="topic" placeholder="Enter your blog topic">
+
+<label>Blog Title</label>
+<input id="title" placeholder="Enter blog title">
+
+<label>Language</label>
+<select id="language">
+<option>English</option>
+<option>Hindi</option>
+<option>Hinglish</option>
+</select>
+
+<label>Writing Style</label>
+<select id="tone">
+<option>Professional</option>
+<option>Informative</option>
+<option>Friendly</option>
+<option>Educational</option>
+<option>Creative</option>
+</select>
+
+<label>Article Length</label>
+<select id="length">
+<option>500 words</option>
+<option>1000 words</option>
+<option>1500 words</option>
+<option>2000 words</option>
+<option>3000 words</option>
+</select>
+
+<button onclick="generateBlog()">Generate with AI</button>
+</div>
+
+<div class="card">
+<h3>📝 Blog Editor</h3>
+<label>Write or edit your article</label>
+<textarea id="content" placeholder="Your blog article will appear here. You can also write your own article."></textarea>
+
+<button onclick="saveDraft()">Save Draft</button>
+<button class="secondary" onclick="downloadBlog()">Download TXT</button>
+<button class="secondary" onclick="copyBlog()">Copy Article</button>
+<button class="danger" onclick="clearBlog()">Clear</button>
+
+<p id="status">Ready to create your blog.</p>
+</div>
+
+<div class="card">
+<h3>🔍 SEO Settings</h3>
+<label>SEO Keywords</label>
+<input id="keywords" placeholder="Enter keywords separated by commas">
+
+<label>Meta Description</label>
+<textarea id="description" style="min-height:90px" placeholder="Write your SEO description"></textarea>
+</div>
+</main>
+
+<footer>© 2027 AIVORA AI Blogging Studio</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+
+async function generateBlog(){
+ const topic=$("topic").value.trim();
+ if(!topic){$("status").textContent="Please enter a blog topic.";return;}
+
+ $("status").textContent="Generating your article...";
+ try{
+  const response=await fetch("/api/blog/generate",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({
+    topic,
+    title:$("title").value,
+    language:$("language").value,
+    tone:$("tone").value,
+    length:$("length").value
+   })
+  });
+  const data=await response.json();
+  if(!response.ok) throw new Error(data.detail||"Generation failed");
+  $("content").value=data.content||data.blog||"";
+  $("status").textContent="Blog generated successfully.";
+ }catch(error){
+  $("status").textContent="AI generation is not connected yet. Backend setup is required: "+error.message;
+ }
+}
+
+function saveDraft(){
+ const draft={
+  topic:$("topic").value,
+  title:$("title").value,
+  content:$("content").value,
+  language:$("language").value,
+  tone:$("tone").value,
+  keywords:$("keywords").value,
+  description:$("description").value
+ };
+ localStorage.setItem("aivora_blog_draft",JSON.stringify(draft));
+ $("status").textContent="Draft saved on this device.";
+}
+
+function downloadBlog(){
+ const text=$("title").value+"\n\n"+$("content").value;
+ const blob=new Blob([text],{type:"text/plain"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;a.download="AIVORA-Blog.txt";a.click();
+ URL.revokeObjectURL(url);
+}
+
+async function copyBlog(){
+ try{
+  await navigator.clipboard.writeText($("content").value);
+  $("status").textContent="Article copied.";
+ }catch(e){$("status").textContent="Copy unavailable. Select and copy the article manually.";}
+}
+
+function clearBlog(){
+ if(confirm("Clear the current blog?")){
+  $("content").value="";
+  $("status").textContent="Editor cleared.";
+ }
+}
+
+const saved=localStorage.getItem("aivora_blog_draft");
+if(saved){
+ try{
+  const d=JSON.parse(saved);
+  Object.keys(d).forEach(k=>{if($(k))$(k).value=d[k];});
+  $("status").textContent="Previous draft restored.";
+ }catch(e){}
+}
+</script>
+</body>
+</html>
