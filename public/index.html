@@ -5,130 +5,297 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#090b14">
-  <meta name="description" content="Create AI-powered photos, videos, avatars and scripts with AIVORA.">
-
-  <title>AIVORA - AI Creator Studio</title>
-
-  <link rel="icon" href="/icon.svg" type="image/svg+xml">
-  <link rel="manifest" href="/manifest.json">
+  <title>AIVORA - AI Avatar Video Generator</title>
   <link rel="stylesheet" href="/style.css">
+  <link rel="manifest" href="/manifest.json">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #090b14;
+      color: #f5f5ff;
+      font-family: Arial, sans-serif;
+    }
+    header {
+      padding: 20px;
+      background: #121528;
+      border-bottom: 1px solid #292b43;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    header h1 { margin: 0; color: #a18aff; font-size: 25px; }
+    header span { color: #aaa; font-size: 12px; }
+    main { max-width: 1050px; margin: auto; padding: 20px; }
+    .intro { margin-bottom: 22px; }
+    .intro h2 { margin-bottom: 7px; }
+    .intro p, .hint { color: #a5a7bc; font-size: 13px; line-height: 1.5; }
+    .panel {
+      background: #14182a;
+      border: 1px solid #292e49;
+      border-radius: 15px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+    .panel h3 { margin-top: 0; color: #c3b5ff; }
+    .upload-grid, .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .upload-box {
+      background: #0d1120;
+      border: 1px dashed #6552a7;
+      border-radius: 12px;
+      padding: 15px;
+      min-width: 0;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      margin: 12px 0 7px;
+      color: #d9d9e8;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 12px;
+      background: #0b0e1b;
+      border: 1px solid #343955;
+      border-radius: 8px;
+      color: white;
+      font-size: 14px;
+    }
+    input[type="file"] { padding: 9px; }
+    textarea { min-height: 130px; resize: vertical; }
+    button {
+      border: 0;
+      border-radius: 9px;
+      padding: 13px 17px;
+      background: #8466ff;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button.secondary { background: #292e49; }
+    button:disabled { opacity: .5; cursor: not-allowed; }
+    .full { width: 100%; margin-top: 15px; }
+    .status {
+      font-size: 13px;
+      color: #b9b4d5;
+      margin-top: 9px;
+      overflow-wrap: anywhere;
+    }
+    .preview {
+      min-height: 145px;
+      border: 1px dashed #444a69;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      color: #858aa5;
+      padding: 12px;
+      text-align: center;
+      overflow: hidden;
+    }
+    .preview img, .preview video {
+      max-width: 100%;
+      max-height: 250px;
+      border-radius: 8px;
+    }
+    .checks {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .check {
+      background: #0d1120;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+    .check input { width: auto; margin-right: 7px; }
+    .result {
+      background: #0b0e1b;
+      border: 1px solid #343955;
+      padding: 14px;
+      border-radius: 10px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      min-height: 55px;
+    }
+    .notice {
+      border-left: 3px solid #8466ff;
+      padding: 10px 12px;
+      background: #1b1b35;
+      color: #c6c4d9;
+      font-size: 12px;
+      line-height: 1.5;
+      border-radius: 5px;
+    }
+    footer { text-align: center; color: #777d99; padding: 25px; font-size: 12px; }
+    @media (max-width: 650px) {
+      main { padding: 13px; }
+      .upload-grid, .settings-grid, .checks { grid-template-columns: 1fr; }
+      header { padding: 16px; }
+    }
+  </style>
 </head>
-
 <body>
 <header>
-  <div class="logo">✦ AIVORA</div>
-  <nav>
-    <button onclick="showPage('home')">Home</button>
-    <button onclick="showPage('studio')">AI Studio</button>
-    <button onclick="showPage('settings')">Settings</button>
-  </nav>
+  <h1>AIVORA</h1>
+  <span>AI CREATOR STUDIO</span>
 </header>
 
-<main class="container">
-
-  <section id="home">
-    <h1>Create Beyond Imagination.</h1>
-    <p>Your AI-powered creative platform.</p>
-
-    <div class="grid">
-      <div class="card">
-        <h2>AI Photo Studio</h2>
-        <p>Prepare photos for AI image workflows.</p>
-      </div>
-      <div class="card">
-        <h2>AI Video Studio</h2>
-        <p>Manage video creation workflows.</p>
-      </div>
-      <div class="card">
-        <h2>AI Avatar Studio</h2>
-        <p>Upload and manage avatar assets.</p>
-      </div>
-      <div class="card">
-        <h2>AI Voice Studio</h2>
-        <p>Manage voice uploads and integrations.</p>
-      </div>
-    </div>
-
-    <button onclick="showPage('studio')">Open AI Studio</button>
+<main>
+  <section class="intro">
+    <h2>All-in-One AI Avatar Video Generator</h2>
+    <p>Upload your avatar and voice, enter your script, choose your video settings and prepare your generation.</p>
   </section>
 
-  <section id="studio" class="hidden">
-    <h1>AI Creator Studio</h1>
+  <section class="panel">
+    <h3>01. Upload Your Assets</h3>
+    <div class="upload-grid">
+      <div class="upload-box">
+        <strong>Photo Avatar</strong>
+        <label for="photoFile">Upload portrait photo</label>
+        <input id="photoFile" type="file" accept="image/png,image/jpeg,image/webp">
+        <div id="photoPreview" class="preview">Photo preview</div>
+        <p id="photoStatus" class="status">No photo uploaded.</p>
+      </div>
 
-    <div class="card">
-      <h2>1. Photo Avatar</h2>
-      <input type="file" id="photo" accept="image/*">
+      <div class="upload-box">
+        <strong>Video Avatar</strong>
+        <label for="videoFile">Upload presenter video</label>
+        <input id="videoFile" type="file" accept="video/mp4,video/webm,video/quicktime">
+        <div id="videoPreview" class="preview">Video preview</div>
+        <p id="videoStatus" class="status">No video uploaded.</p>
+      </div>
+
+      <div class="upload-box">
+        <strong>Voice Clone Sample</strong>
+        <label for="voiceFile">Upload your voice recording</label>
+        <input id="voiceFile" type="file" accept="audio/mpeg,audio/wav,audio/mp4,audio/x-m4a">
+        <div id="voicePreview" class="preview">Voice sample preview</div>
+        <p id="voiceStatus" class="status">No voice sample uploaded.</p>
+      </div>
+
+      <div class="upload-box">
+        <strong>Asset Information</strong>
+        <p class="hint">Upload a clear portrait, a video you have permission to use, and your own voice recording.</p>
+        <label class="check">
+          <input type="checkbox" id="consentCheck">
+          I have permission to use these photo, video and voice assets.
+        </label>
+      </div>
+    </div>
+    <button class="full" id="uploadAssetsBtn" type="button">Upload Assets to AIVORA</button>
+    <p id="uploadStatus" class="status">Waiting for uploads.</p>
+  </section>
+
+  <section class="panel">
+    <h3>02. Your Video Script</h3>
+    <label for="scriptTopic">Video topic</label>
+    <input id="scriptTopic" type="text" placeholder="Enter your video topic">
+
+    <label for="scriptText">Write or paste your script</label>
+    <textarea id="scriptText" placeholder="Enter the words your avatar should speak..."></textarea>
+
+    <div class="settings-grid">
+      <div>
+        <label for="language">Language</label>
+        <select id="language">
+          <option value="Hinglish" selected>Hinglish</option>
+          <option value="Hindi">Hindi</option>
+          <option value="English">English</option>
+        </select>
+      </div>
+      <div>
+        <label for="duration">Video duration</label>
+        <select id="duration">
+          <option>30 seconds</option>
+          <option>1 minute</option>
+          <option>2 minutes</option>
+          <option>3 minutes</option>
+          <option>5 minutes</option>
+          <option>10 minutes</option>
+          <option>15 minutes</option>
+          <option>30 minutes</option>
+        </select>
+      </div>
+    </div>
+    <button class="secondary full" id="generateScriptBtn" type="button">Generate AI Script</button>
+    <p id="scriptStatus" class="status"></p>
+  </section>
+
+  <section class="panel">
+    <h3>03. Realistic Avatar Settings</h3>
+    <div class="settings-grid">
+      <div>
+        <label for="shirtColor">T-shirt colour</label>
+        <select id="shirtColor">
+          <option selected>Blue</option>
+          <option>Black</option>
+          <option>White</option>
+          <option>Red</option>
+          <option>Green</option>
+          <option>Yellow</option>
+          <option>Purple</option>
+          <option>Orange</option>
+        </select>
+      </div>
+      <div>
+        <label for="resolution">Output resolution</label>
+        <select id="resolution">
+          <option>2K</option>
+          <option>4K</option>
+          <option>8K</option>
+          <option>16K</option>
+          <option>32K</option>
+        </select>
+      </div>
+      <div>
+        <label for="aspectRatio">Video ratio</label>
+        <select id="aspectRatio">
+          <option value="16:9">16:9 Landscape</option>
+          <option value="9:16">9:16 Portrait</option>
+          <option value="1:1">1:1 Square</option>
+        </select>
+      </div>
+      <div>
+        <label for="avatarStyle">Avatar appearance</label>
+        <select id="avatarStyle">
+          <option>Photorealistic</option>
+          <option>Cinematic realistic</option>
+          <option>Professional presenter</option>
+        </select>
+      </div>
     </div>
 
-    <div class="card">
-      <h2>2. Video Avatar</h2>
-      <input type="file" id="video" accept="video/*">
-    </div>
-
-    <div class="card">
-      <h2>3. Voice Studio</h2>
-      <input type="file" id="voice" accept="audio/*">
-    </div>
-
-    <div class="card">
-      <h2>4. AI Script Studio</h2>
-
-      <textarea id="topic" placeholder="Enter your video topic or script"></textarea>
-
-      <label for="language">Language</label>
-      <select id="language">
-        <option>English</option>
-        <option>Hindi</option>
-        <option>Hinglish</option>
-      </select>
-
-      <label for="duration">Video Duration</label>
-      <select id="duration">
-        <option>30 seconds</option>
-        <option>1 minute</option>
-        <option>2 minutes</option>
-        <option>3 minutes</option>
-        <option>5 minutes</option>
-        <option>10 minutes</option>
-        <option>15 minutes</option>
-        <option>30 minutes</option>
-      </select>
-
-      <button onclick="generateScript()">Generate Script</button>
-      <p id="scriptStatus"></p>
-
-      <h2>Generated Script</h2>
-      <pre id="generatedScript" class="card"></pre>
-    </div>
-
-    <div class="card">
-      <h2>5. Upload Assets</h2>
-      <button onclick="uploadAssets()">Upload Selected Files</button>
-      <p id="uploadStatus"></p>
+    <div class="checks">
+      <label class="check"><input type="checkbox" id="lipSync" checked> Realistic lip-sync</label>
+      <label class="check"><input type="checkbox" id="eyeMovement" checked> Natural eye movement</label>
+      <label class="check"><input type="checkbox" id="blinking" checked> Natural blinking</label>
+      <label class="check"><input type="checkbox" id="handMotion" checked> Hand gestures</label>
+      <label class="check"><input type="checkbox" id="facialExpression" checked> Facial expressions</label>
+      <label class="check"><input type="checkbox" id="bodyMotion" checked> Body movement</label>
     </div>
   </section>
 
-  <section id="settings" class="hidden">
-    <h1>API & Server Settings</h1>
-
-    <div class="card">
-      <h2>Gemini API Configuration</h2>
-      <p>Configure GEMINI_API_KEY privately in your hosting environment.</p>
-      <input type="password" id="apiKey" placeholder="Temporary API key entry">
-      <button onclick="saveSettings()">Save Settings</button>
-      <p id="settingsStatus"></p>
+  <section class="panel">
+    <h3>04. Generate Final Video</h3>
+    <div class="notice">
+      Generation controls are prepared here. Actual video rendering, voice cloning, lip-sync and motion require a connected provider that supports these features and selected output settings.
     </div>
-
-    <div class="card">
-      <h2>Backend Connection</h2>
-      <button onclick="checkServer()">Test Connection</button>
-      <p id="serverStatus"></p>
-    </div>
+    <button class="full" id="generateVideoBtn" type="button">Generate Final AI Video</button>
+    <p id="generationStatus" class="status">Ready for configuration.</p>
+    <div id="videoResult" class="result">Your generated video will appear here when a video-generation provider is connected.</div>
+    <button class="secondary full" id="downloadVideoBtn" type="button" disabled>Download Final Video</button>
   </section>
-
 </main>
 
-<footer>AIVORA © 2026 | Create Beyond Imagination.</footer>
+<footer>
+  AIVORA AI Creator Studio · Create responsibly using assets you own or have permission to use.
+</footer>
 
 <script src="/script.js"></script>
 </body>
