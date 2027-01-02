@@ -1,0 +1,17 @@
+
+<div class="upload-box" style="border:1px solid #8466ff;">
+  <strong>✍️ AI Blogging Studio</strong>
+  <p class="hint">Create, edit and publish AI-powered blog articles.</p>
+  <a href="/blog.html" style="
+    display:block;
+    text-align:center;
+    text-decoration:none;
+    background:#8466ff;
+    color:white;
+    padding:13px;
+    border-radius:9px;
+    font-weight:bold;
+    margin-top:15px;">
+    Open Blogging Studio →
+  </a>
+</div>
