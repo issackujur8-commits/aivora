@@ -1,0 +1,105 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AIVORA | Admin Portal</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #090b14;
+      color: #fff;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+    .panel {
+      width: 100%;
+      max-width: 430px;
+      background: #15182a;
+      border: 1px solid #303451;
+      border-radius: 18px;
+      padding: 28px;
+      box-shadow: 0 15px 50px #0006;
+    }
+    h1 { text-align: center; margin: 0 0 8px; }
+    .subtitle { text-align: center; color: #aeb3ca; margin-bottom: 25px; }
+    label { display: block; margin: 15px 0 7px; color: #d8daf0; }
+    input {
+      width: 100%;
+      padding: 13px;
+      border-radius: 9px;
+      border: 1px solid #424765;
+      background: #0c1020;
+      color: white;
+      font-size: 15px;
+    }
+    button {
+      width: 100%;
+      border: 0;
+      border-radius: 9px;
+      padding: 14px;
+      margin-top: 20px;
+      background: #8466ff;
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .note {
+      margin-top: 18px;
+      padding: 12px;
+      border-radius: 9px;
+      background: #24243b;
+      color: #c5c8dc;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    #status { margin-top: 15px; color: #ffca75; font-size: 14px; }
+    a { color: #ad9aff; text-decoration: none; }
+    .back { display: block; text-align: center; margin-top: 20px; }
+  </style>
+</head>
+<body>
+  <main class="panel">
+    <h1>✦ AIVORA</h1>
+    <div class="subtitle">Administrator Portal</div>
+
+    <form id="adminLogin">
+      <label for="email">Admin Email</label>
+      <input id="email" type="email" autocomplete="username"
+             placeholder="Enter admin email" required>
+
+      <label for="password">Password</label>
+      <input id="password" type="password" autocomplete="current-password"
+             placeholder="Enter password" required>
+
+      <button type="submit">Admin Login</button>
+    </form>
+
+    <div id="status" role="status">
+      Secure admin login requires the AIVORA backend to be configured.
+    </div>
+
+    <div class="note">
+      <strong>Admin registration is protected.</strong><br>
+      Only the Owner Admin should be able to create additional admin accounts.
+      Public visitors cannot register themselves as administrators.
+    </div>
+
+    <a class="back" href="/">← Back to AIVORA Creator Studio</a>
+  </main>
+
+  <script>
+    document.getElementById("adminLogin").addEventListener("submit", function(event) {
+      event.preventDefault();
+      document.getElementById("status").textContent =
+        "Admin login is not connected yet. A secure server-side login endpoint must be added.";
+    });
+  </script>
+</body>
+</html>
